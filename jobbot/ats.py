@@ -17,6 +17,13 @@ def plain(body):
 
 def _has(term, text):
     term = term.lower().strip()
+    parts = term.split("/")
+    if len(parts) > 1 and all(len(p) >= 3 for p in parts) and not _has_one(term, text):
+        return any(_has_one(p, text) for p in parts)  # "JavaScript/TypeScript" = either one; TCP/IP stays whole
+    return _has_one(term, text)
+
+
+def _has_one(term, text):
     names = next((g for g in SAME if term in g), {term})
     names = names | {n + "s" for n in names} | {n[:-1] for n in names if n.endswith("s") and len(n) > 3}
     return any(re.search(r"(?<![a-z0-9+#.])" + re.escape(n) + r"(?![a-z0-9+#]|\.[a-z])", text) for n in names)
